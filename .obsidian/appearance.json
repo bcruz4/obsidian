@@ -1,6 +1,7 @@
 {
   "theme": "obsidian",
   "baseFontSize": 16,
-  "accentColor": "#007bff",
-  "showRibbon": true
+  "accentColor": "",
+  "showRibbon": true,
+  "cssTheme": "Dark Moss"
 }

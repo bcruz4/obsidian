@@ -3,18 +3,26 @@
 ![[Pasted image 20250725095156.png]]
 
 Paso 1 - Update & Upgrade Ubuntu
-`sudo apt update`
-`sudo apt upgrade`
+```
+sudo apt update
+sudo apt upgrade
+```
 
 Paso 2 - Install Git
-`sudo add-apt-repository ppa:git-core/ppa`
-`sudo apt update; apt install git`
-`git --version`
+```
+sudo add-apt-repository ppa:git-core/ppa
+sudo apt update; apt install git
+git --version
+
+```
 
 Paso 3 - Install OpenJDK 17, Apache Ant
-`sudo apt install openjdk-17-jdk ant`
-`java -version` 
-`ant -version`
+```
+sudo apt install openjdk-17-jdk ant
+java -version
+ant -version
+```
+
 
 Paso 4 - Install Apache Maven Last Version
 `wget https://dlcdn.apache.org/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz`
@@ -208,7 +216,7 @@ sudo cp -R /dspace/webapps/* /opt/tomcat/webapps*
 sudo cp -R /dspace/webapps/. /opt/tomcat/webapps/
 ```
 
-Paso 11 - Configurar Tomcat com oServicio (auto-start & stop)
+Paso 11 - Configurar Tomcat como Servicio (auto-start & stop)
 
 ```
 sudo nano /etc/init.d/tomcat
@@ -279,7 +287,7 @@ sudo systemctl restart tomcat.service
 Paso 14 - Create DSpace administrador (antes de ejecutar este paso ejecutar el Paso 9)
 ```
 sudo /dspace/bin/dspace create-administrator
-dspace@localhost
+dspace@local
 dspace
 dspace
 y 
@@ -316,17 +324,23 @@ sudo nano /opt/dspace-8-angular/config/config.yml
 
 Reemplazar por estos datos:
 ```
+ui:
+  ssl: false
+  host: localhost #aca cambiar por el dominio para produccion
+  port: 4000
+  nameSpace: /
+
 rest:
-ssl: false
-host: localhost
-port: 8080
-nameSpace: /server
+  ssl: false
+  host: localhost #aca cambiar por el nombre del dominio para produccion
+  port: 8080 #80 para produccion 
+  nameSpace: /server
 ```
 
 Paso 18 - Inicia Yarn
 ```
 cd /opt/dspace-8-angular
-yarn build:prod
+yarn build:prod #o yarn start para pruebas dev
 ```
 
 Paso 19 - Instalacion de Pm2 para Dspace Frontend
@@ -350,4 +364,105 @@ pm2 startup systemd #ejecutar este comando para guardar la configuracion y se en
 
 ```
 http://localhost:4000/home #probar ingresando a este link
+```
+
+archivos modificados
+
+Edita `/opt/tomcat/conf/server.xml` y busca el connector HTTP, añade:
+
+```
+<Connector port="8080" protocol="HTTP/1.1"
+           connectionTimeout="20000"
+           redirectPort="8443"
+           proxyName="dspace.minsalud.gob.bo"
+           proxyPort="80" />
+```
+
+Edita `/dspace/config/local.cfg` o el archivo de configuración correspondiente:
+```
+dspace.ui.url = http://dspace.minsalud.gob.bo
+dspace.server.url = http://dspace.minsalud.gob.bo/server
+```
+ nginx:
+  root@vboxuser:/home/vboxuser# cat /etc/nginx/sites-available/dspace 
+```
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name dspace.minsalud.gob.bo;
+    
+    # Frontend (Angular)
+    location / {
+        proxy_pass http://localhost:4000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        
+        # Configuración para WebSockets
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        
+        # Timeouts
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+    
+    # Backend API (DSpace/Tomcat)
+    location /server {
+        proxy_pass http://localhost:8080/server;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Server $host;
+        
+        # Timeouts
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 120s;
+    }
+    
+    # Configuración de CORS
+    add_header 'Access-Control-Allow-Origin' 'http://dspace.minsalud.gob.bo' always;
+    add_header 'Access-Control-Allow-Methods' 'GET, POST, PUT, DELETE, OPTIONS' always;
+    add_header 'Access-Control-Allow-Headers' 'Authorization, Content-Type, X-Requested-With' always;
+    add_header 'Access-Control-Allow-Credentials' 'true' always;
+    
+    # Manejar preflight OPTIONS
+    if ($request_method = OPTIONS) {
+        add_header 'Access-Control-Allow-Origin' 'http://dspace.minsalud.gob.bo';
+        add_header 'Access-Control-Allow-Methods' 'GET, POST, PUT, DELETE, OPTIONS';
+        add_header 'Access-Control-Allow-Headers' 'Authorization, Content-Type, X-Requested-With';
+        add_header 'Access-Control-Allow-Credentials' 'true';
+        add_header 'Content-Length' 0;
+        add_header 'Content-Type' 'text/plain charset=UTF-8';
+        return 204;
+    }
+    
+    access_log /var/log/nginx/dspace-access.log;
+    error_log /var/log/nginx/dspace-error.log;
+}
+```
+ 
+ 
+ archivo para production
+```
+   GNU nano 7.2                                                                     /opt/dspace-8-angular/config/config.yml                                                                               
+ui:
+  ssl: false
+  host: dspace.minsalud.gob.bo
+  port: 4000  # ← DEBE ser 4000, NO 80
+  nameSpace: /
+
+rest:
+  ssl: false
+  host: dspace.minsalud.gob.bo
+  port: 80    # ← Este SÍ debe ser 80 para Nginx
+  nameSpace: /server
 ```

@@ -40,7 +40,7 @@ Paso 5 - Start Yarn in OPT
 sudo cp -r dspace-8-angular /opt/
 sudo chown dspace:dspace -R /opt/dspace-8-angular
 cd /opt/dspace-8-angular	
-yarn start
+sudo yarn start
 ```
 Opcional: vuelve a instalar nvm
 ```
