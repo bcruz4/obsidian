@@ -25,16 +25,25 @@ ant -version
 
 
 Paso 4 - Install Apache Maven Last Version
-`wget https://dlcdn.apache.org/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz`
+```
+wget https://dlcdn.apache.org/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz
+```
 ó
-`wget https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz`
 
-`sudo tar xf apache-maven-3.9.9-bin.tar.gz -C /opt`
-`sudo ln -s /opt/apache-maven-3.9.9 /opt/maven`
+```
+wget https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz
+```
+
+```
+sudo tar xf apache-maven-3.9.9-bin.tar.gz -C /opt
+sudo ln -s /opt/apache-maven-3.9.9 /opt/maven
+```
 
 Luego editar el archivo .bashrc
 ```
 sudo gedit ~/.bashrc #si no corre el comando probar con instalarlo: sudo apt install gedit o solo abrirlo con nano si se esta en el servidor
+
+ó
 
 nano ~/.bashrc
 ```
@@ -46,8 +55,11 @@ export M2_HOME=/opt/maven
 export PATH=${M2_HOME}/bin:${PATH}
 ```     
 
-Guardar, Salir y luego ejecutar: `source ~/.bashrc`
-`mvn -version #para saber la verison de maven`
+Guardar, Salir y luego ejecutar: 
+```
+source ~/.bashrc
+mvn -version #para saber la verison de maven
+```
 
 Paso 5 - Instalar PostgreSQL
 ```
@@ -62,7 +74,10 @@ luego:
 ```
 echo "deb http://apt.postgresql.org/pub/repos/apt jammy-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
 ```
-`sudo apt update`
+
+```
+sudo apt update
+```
 
 ```
 sudo apt-get install postgresql postgresql-client postgresql-contrib libpostgresql-jdbc-java -y
@@ -72,6 +87,8 @@ sudo apt-get install postgresql postgresql-client postgresql-contrib libpostgres
 psql -V psql #ara saber la version de postgres
 ```
 
+==continuar desde aqui==
+
 Paso 6 - Configurar DSpace database, pgcrypto extension in PostgreSQL 
 
 ```
@@ -79,6 +96,9 @@ sudo su postgres
 cd /etc/postgresql/16/main #ubicarse en la version de postgres instalado
 ```
 
+```
+psql
+```
 Creando usuario DSpace:
 ```
 createuser --username=postgres --no-superuser --pwprompt dspace # COntraseña ejem: 1234589
@@ -97,21 +117,21 @@ exit #para volver a root
 
 Paso 7 -  Permitir DSpace en localhost
 ```
-sudo gedit /etc/postgresql/16/main/pg_hba.conf #usar nano en su lugar
+sudo nano /etc/postgresql/16/main/pg_hba.conf #usar nano en su lugar
 
 copiar y pegar (debe quedar asi):
 # TYPE  DATABASE        USER            ADDRESS                 METHOD
-local all dspace md5
+local all  dspace md5
 
 ```
-
+![[Pasted image 20250918113033.png]]
 ```
 sudo /etc/init.d/postgresql restart
 ```
 
 or 
 ```
-sudo systemctl restart postgresql.service
+sudo /etc/init.d/postgresql restart
 ```
 
 Paso 8 - Configurar DSpace user and Password & Create DSpace Directory an ownership
@@ -131,12 +151,12 @@ Paso 9 - Crear 'solr directory' en opt and change directori owner to DSpce user
 sudo mkdir /opt/solr-8.11
 cd /opt/solr-8.11
 sudo chown -R dspace:dspace /opt/solr-8.11
-wget -c https://downloads.apache.org/lucene/solr/8.11.3/solr-8.11.3.tgz
+sudo wget -c https://downloads.apache.org/lucene/solr/8.11.3/solr-8.11.3.tgz
 ```
 
 si no funciona usar:
 ```
-wget -c https://archive.apache.org/dist/lucene/solr/8.11.3/solr-8.11.3.tgz
+sudo wget -c https://archive.apache.org/dist/lucene/solr/8.11.3/solr-8.11.3.tgz
 ```
 
 ```
@@ -182,7 +202,8 @@ y hacer correr una vez mas:
 ```
 mvn -U package
 ```
-Paso 10 - Install Tomcat-10, set enviroment variables, copy dspace webaspps tomcat  webaspps 
+
+**Paso 10:** Install Tomcat-10, set enviroment variables, copy dspace webaspps tomcat  webaspps 
 **Nota**: Correrlo saliendo en el usuario /home/{tu_perfil}
 ```
 wget https://dlcdn.apache.org/tomcat/tomcat-10/v10.1.28/bin/apache-tomcat-10.1.28.tar.gz 
@@ -192,6 +213,7 @@ wget https://dlcdn.apache.org/tomcat/tomcat-10/v10.1.28/bin/apache-tomcat-10.1.2
 wget -c https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.28/bin/apache-tomcat-10.1.28.tar.gz
 ```
 
+ejecutar 1 a 1:
 ```
 tar -xvzf apache-tomcat-10.1.28.tar.gz
 sudo mv apache-tomcat-10.1.28 /opt/tomcat
@@ -223,7 +245,7 @@ sudo nano /etc/init.d/tomcat
 ```
 (Copiar y pegar, y guardar below script line 77-101 on an empty text file)
 ```
-#bin/bash
+#!bin/bash
 ### BEGIN INIT INFO
 # Provides: tomcat
 # Required-Start: $network
@@ -252,7 +274,7 @@ esac
 ```
 
 
-Nota: Ejecutar los siguientes comandos paso por paso.
+Nota: Ejecutar los siguientes comandos 1 a 1:
 ```
 sudo chmod +x /etc/init.d/tomcat
 sudo update-rc.d tomcat defaults

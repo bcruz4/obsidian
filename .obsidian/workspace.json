@@ -78,7 +78,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 317.5
+    "width": 317.5,
+    "collapsed": true
   },
   "right": {
     "id": "b16e78beb825ff8e",
@@ -172,6 +173,7 @@
   },
   "active": "8735845e1d8b414a",
   "lastOpenFiles": [
+    "Pasted image 20250918113033.png",
     "JULIO/INSTALACION D-SPACE/001-INSTALACIÓN-FRONTEND.md",
     "JULIO/INSTALACION D-SPACE/002-INSTALACION-BACKEND.md",
     "JULIO/INSTALACION ATOM/001-INSTALACION-FRONTEND-BACKEND.md",
